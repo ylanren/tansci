@@ -68,6 +68,7 @@
 <script setup>
 	import {onMounted,reactive,toRefs} from 'vue'
 	import * as echarts from 'echarts'
+	import {useUserStore} from '../store/settings'
 	import {dormitoryList} from '../api/dormitoryApi.js'
 	import {repairPage} from '../api/repairApi.js'
 
@@ -86,8 +87,8 @@
 	onMounted(() => {
 		loadStats();
 		loadTodoList();
-		initColumnarChart();
-		initPieChart();
+		noColumnar();
+		noPie();
 	})
 
 	const loadStats = () => {

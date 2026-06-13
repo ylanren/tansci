@@ -8,7 +8,7 @@
                         <el-col :span="12">
                             <el-form-item label="宿舍" prop="dormitoryId" :rules="[{required: true, message: '请选择宿舍', trigger: 'change'}]">
                                 <el-select v-model="form.dormitoryId" placeholder="请选择宿舍" style="width:100%" filterable>
-                                    <el-option v-for="item in dormitoryList" :key="item.id" :label="item.buildingNo + '-' + item.roomNo" :value="item.id"></el-option>
+                                    <el-option v-for="item in dormitoryListData" :key="item.id" :label="item.buildingNo + '-' + item.roomNo" :value="item.id"></el-option>
                                 </el-select>
                             </el-form-item>
                         </el-col>
@@ -61,7 +61,7 @@
     import {onMounted, reactive, ref, toRefs, unref} from 'vue'
     import {ElMessage} from 'element-plus'
     import {saveRepair} from '../../api/repairApi.js'
-    import {dormitoryList} from '../../api/dormitoryApi.js'
+    import {dormitoryList as fetchDormitoryList} from '../../api/dormitoryApi.js'
 
     const formRef = ref(null)
     const state = reactive({
@@ -89,7 +89,7 @@
     })
 
     const loadDormitoryList = () => {
-        dormitoryList({status: 0}).then(res => {
+        fetchDormitoryList({status: 0}).then(res => {
             state.dormitoryList = res.result || []
         })
     }

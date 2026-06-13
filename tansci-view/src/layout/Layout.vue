@@ -111,7 +111,7 @@
             rePassword: ''
         },
         iframe: {
-            isIframe: true,
+            isIframe: false,
             src: '',
         },
     })
