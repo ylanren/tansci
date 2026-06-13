@@ -89,7 +89,7 @@
     })
 
     const loadDormitoryList = () => {
-        fetchDormitoryList({status: 0}).then(res => {
+        fetchDormitoryList().then(res => {
             state.dormitoryList = res.result || []
         })
     }
