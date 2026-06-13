@@ -35,4 +35,7 @@ public class SysUserVo {
     @ApiModelProperty(value = "登录时间")
     private LocalDateTime loginTime;
 
+    @ApiModelProperty(value = "用户类型")
+    private Integer type;
+
 }

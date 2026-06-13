@@ -105,7 +105,8 @@ public class JWTAuthenticationFilter extends UsernamePasswordAuthenticationFilte
                         .username(user.getUsername())
                         .nickname(user.getNickname())
                         .token(token)
-                        .loginTime(LocalDateTime.now()).build()
+                        .loginTime(LocalDateTime.now())
+                        .type(user.getType()).build()
         )));
     }
 
