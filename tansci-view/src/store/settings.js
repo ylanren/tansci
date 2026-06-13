@@ -5,6 +5,7 @@ export const useUserStore = defineStore('user', {
     state: () => ({
         username: '',
         loginTime: '',
+        userType: null,
     }),
     getters: {
         getUser(){
@@ -12,10 +13,12 @@ export const useUserStore = defineStore('user', {
                 let user = JSON.parse(sessionStorage.getItem('user'))
                 this.username = user.username
                 this.loginTime = user.loginTime
+                this.userType = user.userType
             }
             return {
                 username: this.username,
-                loginTime: this.loginTime
+                loginTime: this.loginTime,
+                userType: this.userType
             }
         }
     },
@@ -23,9 +26,11 @@ export const useUserStore = defineStore('user', {
         setUser (data) {
             this.username = data.username
             this.loginTime = data.loginTime
+            this.userType = data.type
             sessionStorage.setItem('user', JSON.stringify({
                 username: data.username,
-                loginTime: data.loginTime
+                loginTime: data.loginTime,
+                userType: data.type
             }))
         },
         delUser () {

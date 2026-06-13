@@ -150,10 +150,17 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         int row = this.baseMapper.insert(user);
         if (row > 0) {
+            // 注册用户默认分配组织（兰州子公司）
             if (Objects.isNull(user.getOrgId())) {
-                user.setOrgId(1);
+                user.setOrgId(2);
             }
-            return sysUserOrgService.save(SysUserOrg.builder().userId(user.getId()).orgId(user.getOrgId()).build());
+            sysUserOrgService.save(SysUserOrg.builder().userId(user.getId()).orgId(user.getOrgId()).build());
+
+            // 注册用户默认分配角色（普通用户）
+            if (Objects.isNull(user.getType()) || Objects.equals(user.getType(), 2)) {
+                sysUserRoleService.save(SysUserRole.builder().userId(user.getId()).roleId(2).build());
+            }
+            return true;
         }
         return false;
     }

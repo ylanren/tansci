@@ -54,6 +54,22 @@ router.beforeEach(async (to, from, next) => {
         const menuStore = useMenuStore();
         await menuList({types:'1,2,3', status: 1}).then((res)=>{
             let result = routerFilter(res.result)
+
+            // 非管理员过滤菜单（移除工作台，隐藏管理功能）
+            let _user = JSON.parse(sessionStorage.getItem('user') || '{}');
+            const studentMenuNames = ['addRepair', 'myRepair'];
+            const filterMenus = (menus) => {
+                return menus.filter(item => {
+                    if (item.name === 'home') return false;
+                    if (_user.userType === 2 && !studentMenuNames.includes(item.name)) return false;
+                    if (item.children && item.children.length) {
+                        item.children = filterMenus(item.children);
+                    }
+                    return true;
+                });
+            };
+            result = filterMenus(result);
+
             result.push({path:'/:pathMatch(.*)*', redirect:'/404'})
             result.forEach((item) => {
                 router.addRoute(item)

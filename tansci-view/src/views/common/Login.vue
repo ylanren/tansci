@@ -26,6 +26,9 @@
 						</el-form-item>
 						<el-form-item>
 							<el-button type="primary" round @click="submit" style="width:100%">登录</el-button>
+							</el-form-item>
+							<el-form-item>
+								<el-button @click="goRegister" type="text" style="width:100%">没有账号？立即注册</el-button>
 						</el-form-item>
 					</el-form>
 					<div v-else-if="!loginMode" class="other-form">
@@ -120,6 +123,10 @@
 			state.loginForm.verifyStatus = null;
 			slidingVerify.value.onRefresh()
 		})
+	}
+
+	const goRegister = () => {
+		router.push({path: '/register'})
 	}
 
 	const otherLogin = (type) =>{

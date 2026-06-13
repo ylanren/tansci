@@ -124,9 +124,28 @@
         state.defaultHeight = (document.body.clientHeight || document.documentElement.clientHeight);
     })
 
+    // 非管理员可访问的菜单名称白名单
+    const studentMenuNames = ['addRepair', 'myRepair'];
+
+    // 过滤菜单：移除工作台，非管理员隐藏管理功能
+    const filterMenus = (menus) => {
+        const userType = userStore.getUser.userType;
+        return menus.filter(item => {
+            // 移除工作台
+            if (item.name === 'home') return false;
+            // 非管理员（type=2）只显示白名单菜单
+            if (userType === 2 && !studentMenuNames.includes(item.name)) return false;
+            // 递归过滤子菜单
+            if (item.children && item.children.length) {
+                item.children = filterMenus(item.children);
+            }
+            return true;
+        });
+    }
+
     onMounted(()=>{
-        // 获取菜单
-        state.routers = menuStore.getMenu;
+        // 获取菜单并过滤
+        state.routers = filterMenus(menuStore.getMenu);
         onNowTimes();
 
         window.addEventListener('resize', onDefaultHeight);

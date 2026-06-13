@@ -10,6 +10,12 @@ export default[
         component: () => import('@/views/common/Login.vue')
     },
     {
+        path: '/register',
+        name: 'register',
+        meta: {title: "注册"},
+        component: () => import('@/views/common/Register.vue')
+    },
+    {
         path: '/404',
         name: '404',
         meta: {title: "404"},
