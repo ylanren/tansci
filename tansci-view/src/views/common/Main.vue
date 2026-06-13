@@ -14,7 +14,7 @@
 </script>
 <template>
     <div class="main-container">
-        欢迎使用 Tansci 
+        欢迎使用 宿舍报修系统 
     </div>
 </template>
 <style lang="scss" scoped>

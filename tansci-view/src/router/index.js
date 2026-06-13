@@ -38,7 +38,7 @@ router.beforeEach(async (to, from, next) => {
     if (_user && !sessionStorage.getItem('user')) {
         sessionStorage.setItem('user', _user);
     }
-    if (!sessionStorage.getItem('token') && to.path !== "/login") {
+    if (!sessionStorage.getItem('token') && to.path !== "/login" && to.path !== "/register") {
         return next({ path: "/login" });
     };
 
@@ -46,7 +46,7 @@ router.beforeEach(async (to, from, next) => {
     if (to.meta.title) {
         document.title = to.meta.title
     } else {
-        document.title = "tansci"
+        document.title = "宿舍报修系统"
     }
 
     // 动态添加路由
