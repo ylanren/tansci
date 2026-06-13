@@ -55,16 +55,13 @@ router.beforeEach(async (to, from, next) => {
         await menuList({types:'1,2,3', status: 1}).then((res)=>{
             let result = routerFilter(res.result)
 
-            // 根据角色过滤菜单
+            // 非管理员过滤菜单（移除工作台，隐藏管理功能）
             let _user = JSON.parse(sessionStorage.getItem('user') || '{}');
+            const studentMenuNames = ['addRepair', 'myRepair'];
             const filterMenus = (menus) => {
                 return menus.filter(item => {
-                    // 移除工作台
                     if (item.name === 'home') return false;
-                    // 管理员（type=1）不需要我要报修和我的报修
-                    if (_user.userType === 1 && ['addRepair', 'myRepair'].includes(item.name)) return false;
-                    // 非管理员（type=2）只显示我要报修和我的报修
-                    if (_user.userType === 2 && !['addRepair', 'myRepair'].includes(item.name)) return false;
+                    if (_user.userType === 2 && !studentMenuNames.includes(item.name)) return false;
                     if (item.children && item.children.length) {
                         item.children = filterMenus(item.children);
                     }
