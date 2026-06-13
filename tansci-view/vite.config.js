@@ -27,6 +27,7 @@ export default defineConfig({
         },
         disableHostCheck: true,
         port: 3000,
+        hmr: false,
         proxy: {
             '/tansci': {
                 target: url,
