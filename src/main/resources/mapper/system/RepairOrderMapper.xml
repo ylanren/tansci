@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.tansci.mapper.system.RepairOrderMapper">
+
+    <select id="page" parameterType="com.tansci.domain.system.RepairOrder" resultType="com.tansci.domain.system.RepairOrder">
+        select r.*, u.nickname as user_name, d.building_no, d.room_no
+        from repair_order r
+        left join sys_user u on u.id = r.user_id
+        left join dormitory d on d.id = r.dormitory_id
+        where 1 = 1
+        <if test="dto.userId != null and dto.userId != ''">
+            and r.user_id = #{dto.userId}
+        </if>
+        <if test="dto.title != null and dto.title != ''">
+            and r.title like concat('%', #{dto.title}, '%')
+        </if>
+        <if test="dto.repairType != null and dto.repairType != ''">
+            and r.repair_type = #{dto.repairType}
+        </if>
+        <if test="dto.status != null">
+            and r.status = #{dto.status}
+        </if>
+        <if test="dto.buildingNo != null and dto.buildingNo != ''">
+            and d.building_no like concat('%', #{dto.buildingNo}, '%')
+        </if>
+        order by r.create_time desc
+    </select>
+
+</mapper>

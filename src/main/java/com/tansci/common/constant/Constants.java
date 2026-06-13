@@ -39,7 +39,7 @@ public class Constants {
 
     public final static String INSERT = "INSERT";
 
-    public final static String UPDATE = "INSERT";
+    public final static String UPDATE = "UPDATE";
 
     public final static String DELETE = "DELETE";
 

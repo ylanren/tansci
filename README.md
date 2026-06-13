@@ -4,6 +4,8 @@ TANSCI 基于 SpringBoot + Vue3.2 + Element Plus 的后台管理系统
 
 基础模块：菜单管理、角色管理、组织管理、用户管理、字典管理、日志管理（操作日志、异常日志）
 
+🏠 **宿舍报修系统**（课程设计）— 在 TANSCI 基础上二次开发，新增宿舍信息管理和报修工单两个业务模块。
+
 此项目分为微服务版和单体版：
 
 微服务版：
@@ -137,3 +139,91 @@ TANSCI 基于 SpringBoot + Vue3.2 + Element Plus 的后台管理系统
 ![日志](docs/images/log.png)
 
 ![日志详情](docs/images/log-details.png)
+
+---
+
+## 宿舍报修系统（课程设计）
+
+### 业务模块
+
+| 模块 | 功能 | 说明 |
+| ---- | ---- | ---- |
+| 宿舍信息管理 | 新增/修改/删除/分页查询 | 管理员管理宿舍楼号、楼层、房号、类型、容量等 |
+| 报修单管理 | 全部报修单/状态处理/删除 | 管理员查看所有报修，处理状态流转 |
+| 我要报修 | 学生提交报修单 | 选择宿舍、填写标题描述、提交报修 |
+| 我的报修 | 学生查看/编辑/取消报修 | 查看自己的报修记录及处理结果 |
+
+### 角色权限
+
+| 角色 | 可访问菜单 |
+| ---- | ---- |
+| 超级管理员 (admin) | 全部菜单（系统管理 + 宿舍管理 + 报修管理 + 我要报修 + 我的报修） |
+| 管理员 | 系统管理 + 宿舍信息管理 + 报修单管理 |
+| 普通用户/学生 | 我要报修 + 我的报修 |
+
+### 快速启动
+
+#### 1. 创建数据库
+
+```sql
+-- 创建数据库
+CREATE DATABASE IF NOT EXISTS `tansci` DEFAULT CHARACTER SET utf8 COLLATE utf8_general_ci;
+```
+
+#### 2. 导入 SQL
+
+```bash
+# 1. 先导入基础系统表
+mysql -u root -p tansci < docs/sql/tansci.sql
+
+# 2. 再导入业务表（宿舍 + 报修 + 菜单）
+mysql -u root -p tansci < docs/sql/tansci_dormitory_repair.sql
+```
+
+#### 3. 修改数据库配置
+
+编辑 `src/main/resources/application-dev.yml`，修改数据库连接信息：
+```yaml
+spring:
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/tansci?useUnicode=true&characterEncoding=utf-8&useSSL=false
+    username: root
+    password: 你的数据库密码
+```
+
+#### 4. 启动后端
+
+```bash
+# 使用 Maven 打包
+mvn clean package -Dmaven.test.skip=true
+
+# 启动
+java -jar target/tansci.jar
+
+# 或直接在 IDEA 中运行 TansciApplication.java
+# 后端默认端口：8005，API 前缀：/tansci/
+# API 文档：http://localhost:8005/tansci/doc.html
+```
+
+#### 5. 启动前端
+
+```bash
+cd tansci-view
+
+# 安装依赖
+npm install
+
+# 启动开发服务器
+npm run dev
+
+# 前端默认地址：http://localhost:3000
+# Vite 已配置代理 /tansci → http://127.0.0.1:8005
+```
+
+#### 6. 访问系统
+
+| 账号 | 密码 | 角色 |
+| ---- | ---- | ---- |
+| admin | admin123 | 超级管理员（全部权限） |
+| tanyp | admin123 | 管理员（系统管理 + 宿舍管理 + 报修管理） |
+| fangzq | admin123 | 普通用户（我要报修 + 我的报修） |
