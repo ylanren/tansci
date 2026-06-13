@@ -29,7 +29,15 @@ router.beforeEach(async (to, from, next) => {
     // 启动进度条
     NProgress.start()
 
-    // 是否登陆
+    // 是否登陆（支持从 localStorage 读取以方便调试）
+    let _token = sessionStorage.getItem('token') || localStorage.getItem('token');
+    let _user = sessionStorage.getItem('user') || localStorage.getItem('user');
+    if (_token && !sessionStorage.getItem('token')) {
+        sessionStorage.setItem('token', _token);
+    }
+    if (_user && !sessionStorage.getItem('user')) {
+        sessionStorage.setItem('user', _user);
+    }
     if (!sessionStorage.getItem('token') && to.path !== "/login") {
         return next({ path: "/login" });
     };
@@ -77,7 +85,6 @@ export function routerFilter(data) {
             item.englishName = item.englishName;
             item.icon = item.icon;
             item.meta = { title: item.chineseName };
-            item.redirect = item.name;
             item.component = Layout;
             if(!item.children || item.children.length == 0){
                 item.children = [{
@@ -92,6 +99,8 @@ export function routerFilter(data) {
                 }];
                 flag = true;
             }
+            // 设置默认重定向到第一个子路由
+            item.redirect = item.children[0]?.path || item.name;
         } else {
             item.path = '/' + item.name;
             item.name = item.name;

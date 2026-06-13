@@ -10,7 +10,7 @@
             <el-menu router :default-active="$route.path" :collapse="isCollapse" @select="onSelect"
                 text-color="#242e42" active-text-color="#2F9688" background-color="var(--bg1)">
                 <template v-for="item in routers" :key="item">
-                    <el-menu-item v-if="!item.children || item.children.length == 1" :index="item.type == 1 ? item.path:''">
+                    <el-menu-item v-if="!item.children || item.children.length == 0" :index="item.type == 1 ? item.path:''">
                         <el-icon v-if="item.icon" style="vertical-align: middle;">
                             <component :is="item.icon"></component>
                         </el-icon>

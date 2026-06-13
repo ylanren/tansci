@@ -4,7 +4,7 @@
 			<div class="home-header">
 				<div class="home-header-greetings">
 					<div class="greetings-text">您好 {{username}} ！祝您新的一天工作愉快。</div>
-					<div class="greetings-weather">今天阴天，-8~10° 较冷，注意加衣</div>
+					<div class="greetings-weather">欢迎使用宿舍报修管理系统</div>
 				</div>
 				<div class="home-header-todo">
 					<div v-for="todo in todoList" :key="todo">
@@ -21,15 +21,33 @@
 		</el-card>
 		<div class="home-main">
 			<div class="home-main-card">
-				<el-card v-for="(card,index) in cards" :key="index" :shadow="shadow" :style="{flex: 1, padding: '2rem 0', marginLeft: index==0?'0':'0.3rem'}">
+				<el-card :shadow="shadow" style="flex:1;padding:2rem 0;">
 					<div class="main-card-value">
-						<el-icon :color="card.color" style="vertical-align: middle;">
-							<component :is="card.icon"></component>
-						</el-icon>
-						<span class="card-value-num">{{card.total}}</span>
-						<span class="card-value-ratio">, {{card.ratio}}%</span>
+						<el-icon color="#409EFF" style="vertical-align: middle;"><HomeFilled/></el-icon>
+						<span class="card-value-num">{{stats.dormitoryCount}}</span>
 					</div>
-					<div class="main-card-text">{{card.name}}</div>
+					<div class="main-card-text">宿舍总数</div>
+				</el-card>
+				<el-card :shadow="shadow" style="flex:1;padding:2rem 0;margin-left:0.3rem;">
+					<div class="main-card-value">
+						<el-icon color="#F56C6C" style="vertical-align: middle;"><WarningFilled/></el-icon>
+						<span class="card-value-num">{{stats.pendingCount}}</span>
+					</div>
+					<div class="main-card-text">待处理报修</div>
+				</el-card>
+				<el-card :shadow="shadow" style="flex:1;padding:2rem 0;margin-left:0.3rem;">
+					<div class="main-card-value">
+						<el-icon color="#E6A23C" style="vertical-align: middle;"><Clock/></el-icon>
+						<span class="card-value-num">{{stats.processingCount}}</span>
+					</div>
+					<div class="main-card-text">处理中报修</div>
+				</el-card>
+				<el-card :shadow="shadow" style="flex:1;padding:2rem 0;margin-left:0.3rem;">
+					<div class="main-card-value">
+						<el-icon color="#67C23A" style="vertical-align: middle;"><CircleCheckFilled/></el-icon>
+						<span class="card-value-num">{{stats.completedCount}}</span>
+					</div>
+					<div class="main-card-text">已完成报修</div>
 				</el-card>
 			</div>
 			<div class="home-main-chart">
@@ -50,45 +68,55 @@
 <script setup>
 	import {onMounted,reactive,toRefs} from 'vue'
 	import * as echarts from 'echarts'
-	import {useUserStore} from '../store/settings'
+	import {dormitoryList} from '../api/dormitoryApi.js'
+	import {repairPage} from '../api/repairApi.js'
 
 	const userStore = useUserStore();
 	const state = reactive({
 		username: userStore.getUser.username == null ? '未登录':userStore.getUser.username,
 		shadow: 'always',
+		stats: { dormitoryCount: 0, pendingCount: 0, processingCount: 0, completedCount: 0 },
 		todoList: [],
-		cards: [],
 	})
 
 	const {
-		username,shadow,todoList,cards
+		username,shadow,stats,todoList
 	} = toRefs(state)
 
 	onMounted(() => {
-		onTodoList();
-		onCards();
-		noColumnar();
-		noPie();
+		loadStats();
+		loadTodoList();
+		initColumnarChart();
+		initPieChart();
 	})
 
-	const onTodoList = () =>{
-		state.todoList = [
-			{name:'待办事项',total:100,untreated:28,icon:'Bell',color:'#f56c6c'},
-			{name:'待办事项',total:84,untreated:78,icon:'ChatDotSquare',color:'#0084ff'},
-			{name:'待办事项',total:25,untreated:21,icon:'Warning',color:'#63ba4d'},
-			{name:'待办事项',total:12,untreated:5,icon:'Edit',color:'#006000'},
-		]
+	const loadStats = () => {
+		dormitoryList({}).then(res => { state.stats.dormitoryCount = (res.result || []).length; })
+		repairPage({current:1, size:9999}).then(res => {
+			const r = res.result.records || [];
+			state.stats.pendingCount = r.filter(x => x.status == 0).length;
+			state.stats.processingCount = r.filter(x => x.status == 1).length;
+			state.stats.completedCount = r.filter(x => x.status == 2).length;
+		}).catch(() => {})
 	}
 
-	const onCards = () =>{
-		state.cards = [
-			{name:'待确定指标一',total:1542,ratio:98,icon:'AddLocation',color:'#006000'},
-			{name:'待确定指标二',total:542,ratio:88,icon:'Coin',color:'#f56c6c'},
-			{name:'待确定指标三',total:8562,ratio:86,icon:'Collection',color:'#0084ff'},
-			{name:'待确定指标四',total:1458,ratio:54,icon:'HelpFilled',color:'#63ba4d'},
-			{name:'待确定指标无',total:2561,ratio:90,icon:'Histogram',color:'#67C23A'},
-			{name:'待确定指标六',total:5782,ratio:87,icon:'Microphone',color:'#E6A23C'},
-		]
+	const loadTodoList = () => {
+		repairPage({current:1, size:9999}).then(res => {
+			const r = res.result.records || [];
+			const p = r.filter(x => x.status == 0).length;
+			const q = r.filter(x => x.status == 1).length;
+			state.todoList = [
+				{name:'待处理', total: p+q, untreated: p, icon:'Bell', color:'#f56c6c'},
+				{name:'处理中', total: p+q, untreated: q, icon:'ChatDotSquare', color:'#E6A23C'},
+				{name:'已完成', total: r.length, untreated: r.filter(x => x.status == 2).length, icon:'CircleCheck', color:'#67C23A'},
+			]
+		}).catch(() => {
+			state.todoList = [
+				{name:'待处理', total:0, untreated:0, icon:'Bell', color:'#f56c6c'},
+				{name:'处理中', total:0, untreated:0, icon:'ChatDotSquare', color:'#E6A23C'},
+				{name:'已完成', total:0, untreated:0, icon:'CircleCheck', color:'#67C23A'},
+			]
+		})
 	}
 
 	const noColumnar = () =>{
